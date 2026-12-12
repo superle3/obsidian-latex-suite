@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, EnvironmentSchema, validateTextMacros, type LatexSuit
 import { isNonEnglish, settings_translation, settings_translation_en } from "../i18n/i18n"
 import { EditorState, type Extension } from "@codemirror/state"
 import { EditorView, ViewUpdate } from "@codemirror/view"
-import { parseSnippetVariables, parseSnippets } from "src/snippets/parse"
+import { parseSnippetVariables, parseSnippetsFromString } from "src/snippets/parse"
 import { basicSetup } from "./ui/snippets_editor/extensions"
 import LatexSuitePlugin from "src/main"
 import { FileSuggest } from "./ui/file_suggest"
@@ -174,7 +174,7 @@ export class LatexSuiteSettingsTab2 extends SettingTab {
 					this.snippetsEditor = createSnippetsEditor(setting, this.plugin, {
 						type: "snippets",
 						validate: async (value) => {
-							await parseSnippets(value, this.plugin.CMSettings.snippetVariables, "snippets.js", this.plugin.pluginSnippetApi);
+							await parseSnippetsFromString(value, this.plugin.CMSettings.snippetVariables, "snippets.js", this.plugin.pluginSnippetApi);
 						},
 					});
 				},

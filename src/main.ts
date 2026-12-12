@@ -6,8 +6,8 @@ import { isIMESupported, LatexSuiteSettingTab } from "./settings/settings_tab";
 import { ICONS } from "./settings/ui/icons";
 
 import { getEditorCommands, getVimEditorCommands, getVimRunMatrixEnterCommand } from "./features/editor_commands";
-import { getLatexSuiteConfigExtension } from "./snippets/codemirror/config";
-import { type SnippetVariables, parseSnippetVariables, parseSnippets } from "./snippets/parse";
+import { addRawSnippets, addSnippetsExtension, getLatexSuiteConfigExtension } from "./snippets/codemirror/config";
+import { type SnippetVariables, parseSnippetVariables, parseSnippetsFromString } from "./snippets/parse";
 import { handleUpdate, onInput, keyboardEventPlugin, snippetStateField } from "./latex_suite";
 import { EditorView } from "@codemirror/view";
 import { snippetExtensions } from "./snippets/codemirror/extensions";
@@ -66,6 +66,8 @@ export default class LatexSuitePlugin extends Plugin implements LatexSuitePlugin
 		this.beforeImportHandlers.push(callback);
 	}
 	snippet = snippet;
+	addSnippets = addSnippetsExtension;
+	addRawSnippets = addRawSnippets;
 	addRawConcealMaps = (rawConcealMaps: Record<string, unknown>) => {
 		try {
 			const parsedMap = v.parse(MappingSchema, rawConcealMaps);
@@ -251,7 +253,7 @@ export default class LatexSuitePlugin extends Plugin implements LatexSuitePlugin
 
 	async getSettingsSnippets(snippetVariables: SnippetVariables) {
 		try {
-			return await parseSnippets(this.settings.snippets, snippetVariables, "snippets.js", this.pluginSnippetApi);
+			return await parseSnippetsFromString(this.settings.snippets, snippetVariables, "snippets.js", this.pluginSnippetApi);
 		} catch (err) {
 			const e = err as Error;
 			new Notice(`Failed to load snippets from settings: ${e}`);
@@ -264,7 +266,7 @@ export default class LatexSuitePlugin extends Plugin implements LatexSuitePlugin
 		// don't recompute if unnecessary.
 		if (!becauseFileLocationUpdated && !becauseFileUpdated && !forceLoad) {
 			return {
-				snippets: this.CMSettings.snippets.all,
+				snippets: this.CMSettings.snippets,
 				snippetVariables: this.CMSettings.snippetVariables,
 			};
 		}
@@ -344,6 +346,7 @@ export default class LatexSuitePlugin extends Plugin implements LatexSuitePlugin
 			Prec.highest(mathBoundsPlugin.extension),
 			Prec.highest(contextPlugin.extension),
 			getLatexSuiteConfigExtension(this.CMSettings),
+			addSnippetsExtension(this.CMSettings.snippets),
 			Prec.highest(keyboardEventPlugin.extension),
 			Prec.highest(EditorView.inputHandler.of(onInput)),
 			EditorView.updateListener.of(handleUpdate),

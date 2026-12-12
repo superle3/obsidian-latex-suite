@@ -1,6 +1,6 @@
 import { EditorView } from "@codemirror/view";
 import { App, Component, Notice, Platform, PluginSettingTab, Setting, type SettingDefinitionItem, debounce, requireApiVersion, setIcon } from "obsidian";
-import { parseSnippetVariables, parseSnippets } from "src/snippets/parse";
+import { parseSnippetVariables, parseSnippetsFromString } from "src/snippets/parse";
 import LatexSuitePlugin from "../main";
 import { DEFAULT_SETTINGS, validateTextMacros, type LatexSuitePluginSettings } from "./settings";
 import { FileSuggest } from "./ui/file_suggest";
@@ -116,7 +116,7 @@ export class LatexSuiteSettingTab extends PluginSettingTab {
 		this.snippetsEditor = createSnippetsEditor(snippetsSetting, this.plugin, {
 			type: "snippets",
 			validate: async (value) => {
-				await parseSnippets(value, this.plugin.CMSettings.snippetVariables, "snippets.js", this.plugin.pluginSnippetApi);
+				await parseSnippetsFromString(value, this.plugin.CMSettings.snippetVariables, "snippets.js", this.plugin.pluginSnippetApi);
 			}
 		});
 

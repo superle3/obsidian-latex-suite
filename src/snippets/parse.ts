@@ -103,16 +103,19 @@ declare global {
 	var __latex_suite_require: ReturnType<typeof latex_suite_require>;
 }
 
-export async function parseSnippets(snippetsStr: string, snippetVariables: SnippetVariables, identifier: string, pluginApi: PluginSnippetApi) {
+export async function parseSnippetsFromString(snippetsStr: string, snippetVariables: SnippetVariables, identifier: string, pluginApi: PluginSnippetApi) {
 	window.__latex_suite_require = latex_suite_require(snippetVariables, pluginApi);
 	const rawSnippets = await importRaw(snippetsStr + preamble, identifier);
 
-	let parsedSnippets;
+	return sortSnippets(parseSnippets(rawSnippets, snippetVariables))
+}
+
+export function parseSnippets(rawSnippets: unknown, snippetVariables: SnippetVariables) {
 	try {
 		// validate the shape of the raw snippets
 		const rawValidatedSnippets = validateRawSnippets(rawSnippets);
 
-		parsedSnippets = rawValidatedSnippets.flatMap((raw) => {
+		return rawValidatedSnippets.flatMap((raw) => {
 			try {
 				// Normalize the raw snippet and convert it into a Snippet
 				return parseSnippet(raw, snippetVariables);
@@ -126,10 +129,6 @@ export async function parseSnippets(snippetsStr: string, snippetVariables: Snipp
 		const e = err as Error;
 		throw new Error(`Invalid snippet format: ${e}`);
 	}
-
-	parsedSnippets = sortSnippets(parsedSnippets);
-
-	return parsedSnippets;
 }
 
 function singleOrArrayScheme<TInput, TOutput, TIssue, T extends BaseSchema<TInput, TOutput, BaseIssue<TIssue>>>(scheme: T) {
@@ -202,7 +201,7 @@ export const RawSnippetSchema = object({
 	),
 });
 
-type RawSnippet = Output<typeof RawSnippetSchema>;
+export type RawSnippet = Output<typeof RawSnippetSchema>;
 
 /**
  * tries to parse an unknown value as an array of raw snippets

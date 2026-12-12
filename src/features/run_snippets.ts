@@ -24,14 +24,15 @@ export const runSnippets = (view: EditorView, snippetInfo: SnippetInfo, options:
 	for (let i=0; i <= options.recursive; i++) {
 		const ctx = getContextPlugin(view);
 		let shouldAutoEnlargeBrackets = false;
-
+		let success = false;
 		for (const range of ctx.ranges) {
 			const result = runSnippetCursor(view, ctx, snippetInfo, {from: range.from, to: range.to}, options.debug);
 
 			if (result.shouldAutoEnlargeBrackets) shouldAutoEnlargeBrackets = true;
+			success ||= result.success;
 		}
 
-		const success = expandSnippets(view);
+		success ||= expandSnippets(view);
 		didExpand = didExpand || success;
 
 
@@ -96,14 +97,14 @@ const getParsedSelection = (view: EditorView, original_range: CMBound) => {
 	if (exit) {
 		return originalResult;
 	}
-	
+
 	if (startLine.from === parsed_range.from) {
 		const match = parsedSel.match(/^(> ?)*\s*/);
 		if (match) {
 			parsed_range.from += match[0].length;
 			parsedSel = parsedSel.replace(pattern, "");
 		}
-	}	
+	}
 	const range = {original: original_range, parsed: parsed_range};
 	const sel = {original: original_sel, parsed: parsedSel};
 	return {range, sel};
@@ -114,7 +115,7 @@ const runSnippetCursor = (view: EditorView, ctx: Context, snippetInfo: SnippetIn
 	const settings = getLatexSuiteConfig(view);
 	const {line, effectiveLineAfter} = getSliceAroundCursor(view, original_range.to);
 	const to = original_range.to;
-	
+
 	const {range, sel} = getParsedSelection(view, original_range);
 
 	const key = snippetInfo.key ?? "";
@@ -135,13 +136,14 @@ const runSnippetCursor = (view: EditorView, ctx: Context, snippetInfo: SnippetIn
 		if (!snippet.options.snippetShouldRunInMode(ctx.mode, inIncludedScope === IncludedEnvironmentResult.Included)) {
 			continue;
 		}
-		
+
 		if (inIncludedScope === IncludedEnvironmentResult.NotIncluded) {
 			continue;
-		}	
+		}
 
 		const result = snippet.process({effectiveLine: updatedLine, range, sel, effectiveLineAfter, view});
 		if (result === null) continue;
+		if (result === true) return { shouldAutoEnlargeBrackets: false, success: true };
 
 		// Check that this snippet is not excluded in a certain environment
 		if (snippet.isWithinExcludedScope(envNames)) {
@@ -189,8 +191,8 @@ const runSnippetCursor = (view: EditorView, ctx: Context, snippetInfo: SnippetIn
 					})),
 				current_mode: ctx.mode,
 				updatedLine,
-			});	
-		}	
+			});
+		}
 		return {success: true, shouldAutoEnlargeBrackets: containsTrigger};
 	}
 

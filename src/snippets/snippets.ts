@@ -36,11 +36,11 @@ export type SnippetType =
 	| "string"
 
 const ReplacementOutputSchema = v.union([
-	v.literal(false),
+	v.boolean(),
 	v.string(),
 	v.array(v.instance(BaseNode))
 ])
-function convertOutputToNode(rawReplacement: unknown): ArrayNode | null {
+function convertOutputToNode(rawReplacement: unknown): ArrayNode | null | true {
 	const parseResult = v.safeParse(ReplacementOutputSchema, rawReplacement);
 	if (!parseResult.success) {
 		console.error("Invalid replacement output:", parseResult.issues);
@@ -48,6 +48,8 @@ function convertOutputToNode(rawReplacement: unknown): ArrayNode | null {
 	}
 	if (parseResult.output === false) {
 		return null;
+	} else if (parseResult.output === true) {
+		return true;
 	} else if (typeof parseResult.output === "string") {
 		const snippet = new SnippetTabstopOnlyNode(parseResult.output);
 		return new ArrayNode([snippet]);
@@ -88,6 +90,7 @@ export type SnippetData<T extends SnippetType> = {
 export type ProcessSnippetResult =
 	| { triggerPos: number, replacement: ResultInsert, triggerEndPos?: number }
 	| null
+	| boolean
 
 export enum IncludedEnvironmentResult {
 	None,
@@ -181,7 +184,7 @@ export abstract class Snippet<T extends SnippetType = SnippetType> {
 		}
 		return false;
 	}
-	isWithinContextScope(ctx: Context, view: EditorView, node: SyntaxNode, symbol: symbol): IncludedEnvironmentResult{	
+	isWithinContextScope(ctx: Context, view: EditorView, node: SyntaxNode, symbol: symbol): IncludedEnvironmentResult{
 		if (this.context.length === 0) return IncludedEnvironmentResult.None;
 		const result = this.context.some((fn) =>{
 			if (fn?._id?.symbol === symbol) {
@@ -265,7 +268,7 @@ export class VisualSnippet extends Snippet<"visual"> {
 
 			// sanity check - if this.replacement was a function,
 			// we have no way to validate beforehand that it really does returns a valid output.
-			if (replacementTemp === null) { return null; }
+			if (replacementTemp === null || replacementTemp === true) { return replacementTemp; }
 			replacement = replacementTemp.applyInsert(options);
 		}
 		if (replacement.tabstops.length === 0) {
@@ -321,7 +324,7 @@ export class RegexSnippet extends Snippet<"regex"> {
 
 			// sanity check - if this.replacement was a function,
 			// we have no way to validate beforehand that it really does return a valid output.
-			if (replacementTemp === null) { return null; }
+			if (replacementTemp === null || replacementTemp === true) { return replacementTemp; }
 			replacement = replacementTemp.applyInsert(options);
 		}
 
@@ -368,7 +371,7 @@ export class StringSnippet extends Snippet<"string"> {
 
 			// sanity check - if replacement was a function,
 			// we have no way to validate beforehand that it really does return a string
-			if (replacementTemp === null) { return null; }
+			if (replacementTemp === null || replacementTemp === true) { return replacementTemp; }
 			replacement = replacementTemp.applyInsert(options)
 		}
 

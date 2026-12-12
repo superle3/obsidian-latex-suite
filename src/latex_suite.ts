@@ -6,7 +6,7 @@ import { addCellMatrixShortcut, exitMatrixShortCut, newlineMatrixShortcut, prior
 
 import { getContextPlugin } from "./editor_context/context";
 import { isTempKeypressUpdate, setSelectionToNextTabstop } from "./snippets/snippet_management";
-import { getLatexSuiteConfig } from "./snippets/codemirror/config";
+import { getLatexSuiteConfig, getSnippets } from "./snippets/codemirror/config";
 import { clearSnippetQueue } from "./snippets/codemirror/snippet_queue_state_field";
 import { handleUndoRedo } from "./snippets/codemirror/history";
 
@@ -297,10 +297,10 @@ type SnippetState = {
 }
 
 function createSnippetState(state: EditorState): SnippetState {
+	const snippets = getSnippets(state);
 	const settings = getLatexSuiteConfig(state);
-	const snippets = settings.snippets;
 	const path = getFilePathFromState(state);
-	const filtered_snippets = filterSnippetsByFile(snippets.all, path, state);
+	const filtered_snippets = filterSnippetsByFile(snippets, path, state);
 	const keymaps = getKeymaps(settings, filtered_snippets.all);
 	return { snippets: filtered_snippets, path, keymaps };
 }

@@ -116,7 +116,7 @@ type MathlessMacros = {
 };
 
 interface LatexSuiteProcessedSchemaSettings {
-	snippets: GroupedSnippets;
+	snippets: Snippet[];
 	snippetVariables: SnippetVariables;
 	concealMaps: MappingInfo;
 	mathlessMacros: MathlessMacros;
@@ -297,11 +297,6 @@ export function processLatexSuiteSettings(
 		}
 
 	}
-	const groupedSnippets = {
-		automatic: snippets.filter((s) => s.options.automatic),
-		all: snippets,
-	};
-	
 
 	const concatenatedMaps = [...rawConcealMaps, getConcealMaps(settings.concealMaps)];
 	const concealMaps = fullMappingSchema(concatenatedMaps);
@@ -326,7 +321,7 @@ export function processLatexSuiteSettings(
 
 		updateHandlers,
 		// Override raw settings with parsed settings
-		snippets: groupedSnippets,
+		snippets,
 		concealMaps: mappingInfo,
 		autofractionExcludedEnvs: getAutofractionExcludedEnvs(
 			settings.autofractionExcludedEnvs,

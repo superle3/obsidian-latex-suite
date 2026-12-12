@@ -1,7 +1,7 @@
 import LatexSuitePlugin from "../main";
 import { Vault, TFile, TFolder, TAbstractFile, Notice, debounce, Platform } from "obsidian";
 import { Snippet } from "../snippets/snippets";
-import { parseSnippets, parseSnippetVariables, type SnippetVariables } from "../snippets/parse";
+import { parseSnippetsFromString, parseSnippetVariables, type SnippetVariables } from "../snippets/parse";
 import { sortSnippets } from "src/snippets/sort";
 import type { PluginSnippetApi } from "src/snippets/luasnip_api";
 import { settings_translation as t } from "../i18n/i18n";
@@ -399,7 +399,7 @@ export async function getSnippetsFromFiles(
 	for await (const {file} of files) {
 		const content = await file.read();
 		try {
-			snippets.push(...await parseSnippets(content, snippetVariables, file.path, pluginApi));
+			snippets.push(...await parseSnippetsFromString(content, snippetVariables, file.path, pluginApi));
 		} catch (err) {
 			const e = err as Error;
 			const notice = new Notice(t("file-watch.parse-snippet-failed", { file: file.name, error: String(e) }));

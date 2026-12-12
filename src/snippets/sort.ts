@@ -4,7 +4,7 @@ import type { Snippet } from "./snippets";
  * creates a copy of a snippets array,
  * sorted by priority, falling back to trigger length if there is a tie.
  */
-export function sortSnippets(snippets: Snippet[]): Snippet[] {
+export function sortSnippets(snippets: readonly Snippet[]): Snippet[] {
 	// schwartzian transform:
 	// trigger length is a factor for sorting,
 	// but to get "length" of regex we need to get its source

@@ -70,6 +70,18 @@ export interface LatexSuitePluginPublicApi extends Plugin{
 	snippet: (view: EditorView, snippetChangeSpec: SnippetChangeSpecApi) => boolean,
 
 	/**
+	 * @private
+	 * @since 1.14.8
+	 */
+	addSnippets: (snippets: Snippet[]) => Extension,
+
+	/**
+	 * @public
+	 * @since 1.14.8
+	 */
+	addRawSnippets: (snippets: RawSnippet[], snippetVariables: SnippetVariables) => Extension,
+
+	/**
 	 * Mostly for internal use only. Use at your own discretion.
 	 * @private
 	 * @since 1.13.0
